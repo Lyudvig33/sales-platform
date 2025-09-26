@@ -44,6 +44,26 @@ test-db-down: ## Stop test database
 	@echo "Stopping test database..."
 	docker-compose -f docker-compose.test.yml down
 
+
+	# Database / Migrations
+migration-run: ## Run all pending TypeORM migrations
+	@echo "Running TypeORM migrations..."
+	yarn migration:run
+
+migration-revert: ## Revert the last TypeORM migration
+	@echo "Reverting last TypeORM migration..."
+	yarn migration:revert
+
+migration-generate: ## Generate a new migration. Usage: make migration-generate NAME=your_migration_name
+	@if [ -z "$(NAME)" ]; then echo "Please provide a migration name: make migration-generate NAME=your_migration_name"; exit 1; fi
+	@echo "Generating new migration $(NAME)..."
+	yarn migration:generate -n $(NAME)
+
+migration-create: ## Create a new empty migration. Usage: make migration-create NAME=your_migration_name
+	@if [ -z "$(NAME)" ]; then echo "Please provide a migration name: make migration-create NAME=your_migration_name"; exit 1; fi
+	@echo "Creating empty migration $(NAME)..."
+	yarn migration:create --name $(NAME)
+
 test-container: ## Run tests in Docker container
 	@echo "Running tests in Docker container..."
 	docker-compose -f docker-compose.test.yml up --build --abort-on-container-exit test-app
