@@ -1,0 +1,21 @@
+# Test Dockerfile
+FROM node:20-alpine
+
+# Set working directory
+WORKDIR /usr/src/app
+
+# Copy package files
+COPY package.json yarn.lock ./
+
+# Install dependencies
+RUN yarn install --frozen-lockfile
+
+# Copy source code
+COPY . .
+
+
+# Expose port
+EXPOSE 8000
+
+# Default command for testing
+CMD ["yarn", "test"]

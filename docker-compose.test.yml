@@ -1,0 +1,59 @@
+version: '3.9'
+
+services:
+  test-db:
+    image: postgres:16-alpine
+    container_name: test_task_postgres_test
+    restart: always
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres-test-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+    networks:
+      - test-network
+
+  test-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: test_task_app_test
+    restart: 'no'
+    ports:
+      - '8001:8000'
+    volumes:
+      - ./src:/usr/src/app/src
+      - ./test:/usr/src/app/test
+      - ./package.json:/usr/src/app/package.json
+      - ./yarn.lock:/usr/src/app/yarn.lock
+      - ./tsconfig.json:/usr/src/app/tsconfig.json
+      - ./tsconfig.build.json:/usr/src/app/tsconfig.build.json
+      - ./jest.config.js:/usr/src/app/jest.config.js
+      - ./test/jest-e2e.json:/usr/src/app/test/jest-e2e.json
+    environment:
+      - NODE_ENV=test
+      - DB_HOST=test-db
+      - DB_PORT=5432
+      - DB_USERNAME=testuser
+      - DB_PASSWORD=testpass
+      - DB_DATABASE=testdb
+      - JWT_SECRET=test-jwt-secret
+      - JWT_REFRESH_SECRET=test-jwt-refresh-secret
+      - JWT_EXPIRES_IN=15m
+      - JWT_REFRESH_EXPIRES_IN=7d
+      - API_PORT=8000
+    depends_on:
+      - test-db
+    networks:
+      - test-network
+    command: ['yarn', 'test']
+
+volumes:
+  postgres-test-data:
+
+networks:
+  test-network:
+    driver: bridge
